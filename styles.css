@@ -232,6 +232,10 @@ input:focus-visible {
   flex-wrap: wrap;
 }
 
+.top-status[hidden] {
+  display: none;
+}
+
 .hud-badge {
   display: inline-flex;
   align-items: center;
@@ -302,6 +306,10 @@ input:focus-visible {
   display: flex;
   justify-content: space-around;
   padding: 6px 6px;
+}
+
+.bottom-nav[hidden] {
+  display: none;
 }
 
 .nav-item {
@@ -662,9 +670,8 @@ input:focus-visible {
 .chip-title {
   font-weight: 900;
   font-size: 0.94rem;
-  display: flex;
-  align-items: center;
-  gap: 6px;
+  display: block;
+  line-height: 1.5;
 }
 
 .chip-sub {

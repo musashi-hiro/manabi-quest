@@ -2,7 +2,7 @@
    まなびクエスト - オフライン対応 Service Worker (PWA)
    ========================================================= */
 
-const CACHE_NAME = "manabi-quest-pwa-v2";
+const CACHE_NAME = "manabi-quest-pwa-v3";
 const PRECACHE_ASSETS = [
   "./",
   "./index.html",

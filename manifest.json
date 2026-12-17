@@ -1,0 +1,26 @@
+{
+  "name": "まなびクエスト｜5教科ぼうけん学習アプリ",
+  "short_name": "まなびクエスト",
+  "description": "小1〜小6の特性に合わせて学べる、算数・国語・理科・社会・英語の冒険学習アプリ",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#fff9ee",
+  "theme_color": "#ff8c24",
+  "lang": "ja",
+  "icons": [
+    {
+      "src": "assets/icon-512.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

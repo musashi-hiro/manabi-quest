@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>まなびクエスト｜算数・国語・理科・社会・英語 ぼうけん地図アプリ</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#ff8c24" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="まなびクエスト" />
+  <link rel="icon" type="image/svg+xml" href="assets/icon.svg" />
+  <link rel="apple-touch-icon" href="assets/icon-512.jpg" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Particle & Fireworks Effects Canvas -->
+  <canvas id="fx-canvas" class="fx-canvas" aria-hidden="true"></canvas>
+
+  <!-- Floating Animated World Background Decorations -->
+  <div class="world-bg" aria-hidden="true">
+    <div class="bg-orb orb-1"></div>
+    <div class="bg-orb orb-2"></div>
+    <div class="bg-orb orb-3"></div>
+    <div class="bg-grid"></div>
+  </div>
+
+  <div id="app" class="app-shell">
+    <!-- Top Arcade/Adventure HUD -->
+    <header class="top-bar" id="top-bar">
+      <div class="brand" id="brand-home" role="button" tabindex="0" aria-label="ホームへ戻る">
+        <div class="brand-emblem">
+          <svg viewBox="0 0 48 48" width="40" height="40" aria-hidden="true">
+            <defs>
+              <linearGradient id="logoGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#ff9f1c"/>
+                <stop offset="100%" stop-color="#ff595e"/>
+              </linearGradient>
+            </defs>
+            <rect x="2" y="2" width="44" height="44" rx="14" fill="url(#logoGrad)" stroke="#ffffff" stroke-width="3"/>
+            <path d="M24 9 L28.5 18.5 L39 20 L31.2 27.2 L33.2 37.5 L24 32.4 L14.8 37.5 L16.8 27.2 L9 20 L19.5 18.5 Z" fill="#fff8d6" stroke="#b53d10" stroke-width="1.5" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-title">まなびクエスト</span>
+          <span class="brand-sub">5教科 ぼうけんワールドマップ</span>
+        </div>
+      </div>
+
+      <div class="top-status" id="top-status" hidden>
+        <div class="hud-badge master-lv-badge" id="header-level-pill" title="総合レベル">
+          <span class="hud-crown" id="header-crown">⭐</span>
+          <span id="header-level">総合 Lv.1</span>
+        </div>
+        <button class="tactile-icon-btn" id="btn-furigana-toggle" title="ふりがなのオン・オフ" aria-pressed="true">
+          あ <span class="btn-label">ふりがな</span>
+        </button>
+        <button class="tactile-icon-btn" id="btn-calm-toggle" title="おちつきモード（モーション・刺激をへらす）" aria-pressed="false">
+          🌿 <span class="btn-label">おちつき</span>
+        </button>
+        <button class="tactile-icon-btn" id="btn-sound-toggle" title="効果音のオン・オフ" aria-pressed="true">
+          🔊
+        </button>
+        <button class="tactile-icon-btn" id="btn-profile-edit" title="プロフィール・特性せってい">
+          ⚙️
+        </button>
+      </div>
+    </header>
+
+    <!-- Main View Container -->
+    <main id="main-content" class="main-content">
+      <!-- Dynamic views -->
+    </main>
+
+    <!-- Bottom Game Dock -->
+    <nav class="bottom-nav" id="bottom-nav" hidden aria-label="メインメニュー">
+      <button class="nav-item active" data-view="home">
+        <span class="nav-icon">🏰</span>
+        <span class="nav-text">ホーム</span>
+      </button>
+      <button class="nav-item" data-view="curriculum">
+        <span class="nav-icon">🗺️</span>
+        <span class="nav-text">地図</span>
+      </button>
+      <button class="nav-item" data-view="dojo">
+        <span class="nav-icon">🥋</span>
+        <span class="nav-text">修行ゾーン</span>
+      </button>
+      <button class="nav-item" data-view="final_exam">
+        <span class="nav-icon">👑</span>
+        <span class="nav-text">Lv.100</span>
+      </button>
+      <button class="nav-item" data-view="hero">
+        <span class="nav-icon">🏆</span>
+        <span class="nav-text">記録</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Celebration Modal -->
+  <div id="modal-overlay" class="modal-overlay" hidden>
+    <div class="modal-card" id="modal-card" role="dialog" aria-modal="true">
+      <div id="modal-body"></div>
+      <div class="modal-actions">
+        <button class="btn btn-primary btn-3d" id="modal-close-btn">やったー！</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts (Standalone, zero build step, works directly via file://) -->
+  <script src="effects.js"></script>
+  <script src="data/pedagogy.js"></script>
+  <script src="data/question-banks.js"></script>
+  <script src="data/curriculum.js"></script>
+  <script src="data/gamification.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

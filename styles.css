@@ -2271,3 +2271,126 @@ button, a, [role="button"] {
     grid-template-columns: repeat(2, 1fr);
   }
 }
+
+/* =========================================================
+   文字の大きさ（小・中・大）＆ PC・タブレット・スマホ最適化
+   ========================================================= */
+html {
+  font-size: 16px;
+  -webkit-text-size-adjust: 100%;
+}
+html.font-sm { font-size: 14px; }
+html.font-md { font-size: 16px; }
+html.font-lg { font-size: 19px; }
+
+html, body {
+  line-height: 1.75;
+  overflow-wrap: anywhere;
+  word-break: normal;
+  line-break: strict;
+}
+
+/* ふりがな付きでも上下の行が重ならない余裕ある行間と自然な改行 */
+.question-story {
+  line-height: 1.9;
+  letter-spacing: 0.01em;
+}
+.question-formula {
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.choice-btn {
+  line-height: 1.5;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.card-soft,
+.p-box-body,
+.step-list li,
+.section-desc {
+  line-height: 1.8;
+}
+ruby rt {
+  font-size: 0.56em;
+  line-height: 1.15;
+}
+
+/* ヘッダー・設定画面の文字サイズ切替ボタン（小・中・大） */
+.font-size-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  background: var(--surface);
+  border: 2.5px solid var(--border);
+  border-radius: 999px;
+  padding: 2px 4px;
+  box-shadow: 0 3px 0 var(--border);
+}
+.font-size-label {
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--ink-muted);
+  padding: 0 4px 0 6px;
+}
+.font-size-btn {
+  border: none;
+  background: transparent;
+  color: var(--ink);
+  font-weight: 900;
+  font-size: 0.8rem;
+  padding: 4px 9px;
+  border-radius: 999px;
+  cursor: pointer;
+  line-height: 1.2;
+  transition: background 0.12s ease, transform 0.1s ease;
+}
+.font-size-btn:hover {
+  background: var(--surface-soft);
+}
+.font-size-btn.active {
+  background: var(--math);
+  color: #fff;
+}
+
+/* タブレット（〜900px）のバランス調整 */
+@media (max-width: 900px) {
+  html.font-sm { font-size: 14px; }
+  html.font-md { font-size: 15.5px; }
+  html.font-lg { font-size: 18px; }
+  .choice-grid {
+    max-width: 680px;
+  }
+}
+
+/* スマホ（〜640px）の見やすさ・押しやすさ最適化 */
+@media (max-width: 640px) {
+  html.font-sm { font-size: 13.5px; }
+  html.font-md { font-size: 15px; }
+  html.font-lg { font-size: 17.5px; }
+  .top-status {
+    gap: 6px;
+  }
+  .font-size-label {
+    display: none;
+  }
+  .font-size-btn {
+    padding: 5px 8px;
+    min-height: 30px;
+  }
+  .main-content {
+    padding: 14px 12px 28px;
+  }
+  .question-story {
+    font-size: 1.04rem;
+    padding: 14px 14px;
+    line-height: 1.9;
+  }
+  .question-formula {
+    font-size: 1.35rem;
+    margin: 12px 0 16px;
+  }
+  .choice-btn {
+    padding: 14px 14px;
+    line-height: 1.5;
+  }
+}

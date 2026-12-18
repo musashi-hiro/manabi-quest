@@ -114,6 +114,7 @@
       calmMode: false,
       soundEnabled: true,
       largeText: false,
+      fontSize: "medium",
       furigana: true
     };
     const defaultGame = GAME.createInitialGameState();
@@ -122,9 +123,13 @@
       if (raw) {
         const parsed = JSON.parse(raw);
         if (parsed && parsed.game) {
+          const mergedUi = { ...defaultUi, ...(parsed.ui || {}) };
+          if (!(parsed.ui && parsed.ui.fontSize) && mergedUi.largeText) {
+            mergedUi.fontSize = "large";
+          }
           return {
             profile: parsed.profile || null,
-            ui: { ...defaultUi, ...(parsed.ui || {}) },
+            ui: mergedUi,
             game: {
               ...defaultGame,
               ...parsed.game,
@@ -296,10 +301,34 @@
   // =========================================================
   // UI同期
   // =========================================================
+  function getFontSize() {
+    const fs = state.ui && state.ui.fontSize;
+    return (fs === "small" || fs === "medium" || fs === "large") ? fs : "medium";
+  }
+
+  function setFontSize(size) {
+    if (size !== "small" && size !== "medium" && size !== "large") return;
+    state.ui.fontSize = size;
+    state.ui.largeText = size === "large";
+    saveState();
+    applyUiPrefs();
+  }
+
   function applyUiPrefs() {
+    const fs = getFontSize();
+    const rootEl = document.documentElement;
+    rootEl.classList.remove("font-sm", "font-md", "font-lg");
+    rootEl.classList.add(fs === "small" ? "font-sm" : fs === "large" ? "font-lg" : "font-md");
+
     document.body.classList.toggle("calm-mode", Boolean(state.ui.calmMode));
-    document.body.classList.toggle("large-text", Boolean(state.ui.largeText));
+    document.body.classList.toggle("large-text", fs === "large");
     if (FX) FX.setCalmMode(Boolean(state.ui.calmMode));
+
+    document.querySelectorAll("[data-font-size]").forEach(btn => {
+      const active = btn.getAttribute("data-font-size") === fs;
+      btn.classList.toggle("active", active);
+      btn.setAttribute("aria-pressed", String(active));
+    });
 
     const furiBtn = document.getElementById("btn-furigana-toggle");
     if (furiBtn) {
@@ -437,10 +466,18 @@
         </div>
 
         <div class="form-group">
-          <label class="form-label">ふりがなの表示</label>
-          <button type="button" class="btn ${state.ui.furigana ? "btn-accent" : "btn-outline"} btn-sm" id="ob-furi-toggle">
-            あ ふりがな：${state.ui.furigana ? "ON（表示する）" : "OFF（表示しない）"}
-          </button>
+          <label class="form-label">ふりがなの表示・文字の大きさ</label>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+            <button type="button" class="btn ${state.ui.furigana ? "btn-accent" : "btn-outline"} btn-sm" id="ob-furi-toggle">
+              あ ふりがな：${state.ui.furigana ? "ON（表示する）" : "OFF（表示しない）"}
+            </button>
+            <div class="font-size-group" role="group" aria-label="文字の大きさ">
+              <span class="font-size-label" aria-hidden="true">文字</span>
+              <button type="button" class="font-size-btn ${getFontSize() === "small" ? "active" : ""}" data-font-size="small" aria-pressed="${getFontSize() === "small"}">小</button>
+              <button type="button" class="font-size-btn ${getFontSize() === "medium" ? "active" : ""}" data-font-size="medium" aria-pressed="${getFontSize() === "medium"}">中</button>
+              <button type="button" class="font-size-btn ${getFontSize() === "large" ? "active" : ""}" data-font-size="large" aria-pressed="${getFontSize() === "large"}">大</button>
+            </div>
+          </div>
         </div>`;
     } else if (step === 2) {
       bodyHtml = `
@@ -520,6 +557,10 @@
         saveState();
         render();
       });
+      root.querySelectorAll("[data-font-size]").forEach(btn => btn.addEventListener("click", () => {
+        setFontSize(btn.getAttribute("data-font-size"));
+        soundSwitch();
+      }));
     } else if (step === 2) {
       root.querySelectorAll("[data-trait]").forEach(btn => btn.addEventListener("click", () => {
         toggleInArray(d.traits, btn.getAttribute("data-trait")); soundSwitch(); render();
@@ -2152,16 +2193,19 @@
         </div>
 
         <h3 style="margin:0 0 10px;">🌿 かんかく・見やすさの調整</h3>
-        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px;">
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:18px;">
           <button class="btn ${state.ui.furigana ? "btn-accent" : "btn-outline"} btn-sm" id="pol-furi">
             あ ふりがな：${state.ui.furigana ? "ON" : "OFF"}
           </button>
           <button class="btn ${state.ui.calmMode ? "btn-sci" : "btn-outline"} btn-sm" id="pol-calm">
             🌿 おちつきモード：${state.ui.calmMode ? "ON" : "OFF"}
           </button>
-          <button class="btn ${state.ui.largeText ? "btn-primary" : "btn-outline"} btn-sm" id="pol-large">
-            🔤 大きな文字：${state.ui.largeText ? "ON" : "OFF"}
-          </button>
+          <div class="font-size-group" role="group" aria-label="文字の大きさ">
+            <span class="font-size-label" aria-hidden="true">文字</span>
+            <button type="button" class="font-size-btn ${getFontSize() === "small" ? "active" : ""}" data-font-size="small" aria-pressed="${getFontSize() === "small"}">小</button>
+            <button type="button" class="font-size-btn ${getFontSize() === "medium" ? "active" : ""}" data-font-size="medium" aria-pressed="${getFontSize() === "medium"}">中</button>
+            <button type="button" class="font-size-btn ${getFontSize() === "large" ? "active" : ""}" data-font-size="large" aria-pressed="${getFontSize() === "large"}">大</button>
+          </div>
           <button class="btn ${state.ui.soundEnabled ? "btn-soc" : "btn-outline"} btn-sm" id="pol-sound">
             🔊 効果音：${state.ui.soundEnabled ? "ON" : "OFF"}
           </button>
@@ -2175,7 +2219,10 @@
 
     root.querySelector("#pol-furi").addEventListener("click", () => { state.ui.furigana = !state.ui.furigana; saveState(); render(); });
     root.querySelector("#pol-calm").addEventListener("click", () => { state.ui.calmMode = !state.ui.calmMode; saveState(); render(); });
-    root.querySelector("#pol-large").addEventListener("click", () => { state.ui.largeText = !state.ui.largeText; saveState(); render(); });
+    root.querySelectorAll("[data-font-size]").forEach(btn => btn.addEventListener("click", () => {
+      setFontSize(btn.getAttribute("data-font-size"));
+      soundSwitch();
+    }));
     root.querySelector("#pol-sound").addEventListener("click", () => { state.ui.soundEnabled = !state.ui.soundEnabled; saveState(); render(); });
     root.querySelector("#pol-go-learn").addEventListener("click", () => navigate("curriculum"));
     root.querySelector("#pol-edit").addEventListener("click", () => {
@@ -2297,6 +2344,13 @@
 
   document.getElementById("brand-home").addEventListener("click", () => {
     if (state.profile) navigate("home");
+  });
+
+  document.querySelectorAll("#top-status [data-font-size]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      setFontSize(btn.getAttribute("data-font-size"));
+      soundSwitch();
+    });
   });
 
   document.getElementById("btn-furigana-toggle").addEventListener("click", () => {

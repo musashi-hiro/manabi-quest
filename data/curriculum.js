@@ -1133,6 +1133,475 @@ window.MANABI_CURRICULUM = (() => {
       }
     },
 
+    {
+      id: "m_g1_clock_shapes", subject: "math", grade: 1, domain: "clock", icon: "🕒",
+      title: "とけい（何時・何時半）とかたち", subtitle: "長い針と短い針のルール・丸や三角や四角のなかま", stat: "measure",
+      coreConcept: "短い針が「時」、長い針が12なら「ちょうど」、6なら「半（30分）」",
+      getPatterns(interest) {
+        return buildTenPatterns({
+          coreRule: "短い針＝「何時」、長い針が12＝「00分」、6＝「30分（半）」！",
+          formulaText: "みじかい針（時） ＋ ながい針（分）", sampleEq: "短い針が3・長い針が6 → 3時半（3:30）",
+          visualMain: svgClockAnim(),
+          visualLine: svgNumberLine("長い針12(00分)", "長い針6(30分)", "ぐるっと半分で30分！"),
+          tableRows: [["短い針4・長い針12", "4時ちょうど", "4:00"], ["短い針7・長い針6", "7時半", "7:30"], ["サイコロの形", "しかく（立方体）", "面が6つ"]],
+          rhythmChant: "みじかいはりが「じ」！ながいはり12は「ちょうど」、6は「はん」！",
+          whyReason: "時計の長い針は60分で1周するから、半分の6まで来るとちょうど30分（半）になるんだよ。",
+          everydayExample: "おやつの3時や、朝の学校に行く時間を見るときに短い針から読んでみよう！",
+          storyTemplate: it => `${it.character}が${it.place}の時計を見たよ。短い針が8と9のあいだ、長い針が6なら8時半！`,
+          gameMetaphor: it => `タイムレーダー起動！針の長さを読みとけば時間の扉が開くぞ！`,
+          stepList: ["短い針がどの数字をすぎたか見る（→何時）。", "長い針が12なら「ちょうど」、6なら「半（30分）」。", "かたちは角のかずや丸さに注目しよう！"]
+        }, interest);
+      },
+      generateProblem(interest) {
+        const mode = randInt(0, 2);
+        if (mode === 0) {
+          const h = randInt(1, 12);
+          const half = randInt(0, 1) === 1;
+          const ans = half ? `${h}時半（${h}時30分）` : `${h}時ちょうど`;
+          const otherH = (h % 12) + 1;
+          return {
+            story: `${interest.character}が 時計を見ています。短い針が「${h}${half ? `と${otherH}のあいだ` : ""}」、長い針が「${half ? 6 : 12}」をさしているとき何時かな？`,
+            formula: `短い針:${h} / 長い針:${half ? 6 : 12} ＝ ？`,
+            answer: ans,
+            choices: shuffle([ans, half ? `${h}時ちょうど` : `${h}時半（${h}時30分）`, `${otherH}時ちょうど`, `${otherH}時半（${otherH}時30分）`]),
+            hint: half ? "長い針が6のときは「半（30分）」だよ！" : "長い針が12のときは「ちょうど」だよ！",
+            stat: "measure"
+          };
+        } else if (mode === 1) {
+          const h = randInt(1, 10);
+          const addH = randInt(1, 3);
+          const ans = h + addH;
+          return {
+            story: `${interest.character}は ${h}時30分から ${addH}時間あそびました。あそびおわったのは 何時何分かな？`,
+            formula: `${h}時30分 ＋ ${addH}時間 ＝ ？`,
+            answer: `${ans}時30分`,
+            choices: shuffle([`${ans}時30分`, `${ans}時ちょうど`, `${ans + 1}時30分`, `${Math.max(1, ans - 1)}時30分`]),
+            hint: "「時間」をたすときは、分の30はそのままで「時」だけたそう！",
+            stat: "measure"
+          };
+        } else {
+          const shapes = [
+            ["サイコロ", "しかく（立方体）", ["しかく（立方体）", "まる（球）", "さんかく", "えんすい"]],
+            ["サッカーボール", "まる（球）", ["まる（球）", "しかく（立方体）", "さんかく", "つつ（円柱）"]],
+            ["かんジュース", "つつ（円柱）", ["つつ（円柱）", "まる（球）", "さんかくすい", "しかく（立方体）"]],
+            ["さんかくじょうぎ", "さんかく（三角形）", ["さんかく（三角形）", "まる（円）", "しかく（四角形）", "ほし形"]]
+          ];
+          const [obj, ans, ch] = pickOne(shapes);
+          return {
+            story: `${interest.character}が ${interest.place}で「${obj}」を見つけました。どの形のなかまかな？`,
+            formula: `「${obj}」の形はどれ？`,
+            answer: ans,
+            choices: shuffle(ch),
+            hint: "まわりを見まわして 形の特徴をイメージしてみよう！",
+            stat: "measure"
+          };
+        }
+      }
+    },
+    {
+      id: "m_g2_add_sub_3digit", subject: "math", grade: 2, domain: "calculation", icon: "🔢",
+      title: "3けたのたし算・ひき算と水のかさ", subtitle: "100のくらい・リットル（L）とデシリットル（dL）", stat: "calc",
+      coreConcept: "くらいをそろえて計算し、水のかさは 1L ＝ 10dL で考える",
+      getPatterns(interest) {
+        return buildTenPatterns({
+          coreRule: "100のくらい・10のくらい・1のくらいをたてにそろえる！ 1L ＝ 10dL！",
+          formulaText: "1L ＝ 10dL ＝ 1000mL", sampleEq: "240 ＋ 150 ＝ 390 / 2L ＝ 20dL",
+          visualMain: svgBlocksAddition(20, 15),
+          visualLine: svgNumberLine("0dL", "10dL (1L)", "10dL集まると1Lにレベルアップ！"),
+          tableRows: [["1L", "10dL", "1000mL"], ["2L 3dL", "23dL", "2300mL"], ["300＋250", "300と200で500", "550"]],
+          rhythmChant: "くらいをそろえて筆算だ！1リットルは10デシリットル！",
+          whyReason: "水のかさの「d（デシ）」は10分の1という意味だから、10個集まると1L（リットル）になるんだよ。",
+          everydayExample: "牛乳パック1本がちょうど1L（＝10dL＝1000mL）だよ！",
+          storyTemplate: it => `${it.character}が${it.item}を150${it.unit}と240${it.unit}あつめたよ！あわせて390${it.unit}！`,
+          gameMetaphor: it => `3ケタ計算と水のかさマスター！単位へんかんを使いこなしてレベルアップ！`,
+          stepList: ["1のくらい→10のくらい→100のくらいの順に計算する。", "水のかさは「1L＝10dL」を思い出す。", "dLにそろえてからたし算・ひき算しよう！"]
+        }, interest);
+      },
+      generateProblem(interest) {
+        const mode = randInt(0, 2);
+        if (mode === 0) {
+          const a = randInt(12, 48) * 10, b = randInt(11, 45) * 10, ans = a + b;
+          return {
+            story: `${interest.character}は ${interest.item}を ${a}${interest.unit}、友だちは ${b}${interest.unit} 集めました。あわせて 何${interest.unit}？`,
+            formula: `${a} ＋ ${b} ＝ ？`,
+            answer: `${ans}`,
+            choices: makeNumChoices(ans, "", [-20, -10, 10, 20, 100]),
+            hint: "10のくらいどうし・100のくらいどうしをそろえてたそう！",
+            stat: "calc"
+          };
+        } else if (mode === 1) {
+          const a = randInt(35, 89) * 10, b = randInt(11, 30) * 10, ans = a - b;
+          return {
+            story: `${interest.character}のショップに ${a}枚のシールがありました。${b}枚うれると のこりは 何枚？`,
+            formula: `${a} － ${b} ＝ ？`,
+            answer: `${ans}枚`,
+            choices: makeNumChoices(ans, "枚", [-20, -10, 10, 20, 100]),
+            hint: "10のまとまりが何こ減るか考えてみよう！",
+            stat: "calc"
+          };
+        } else {
+          const l = randInt(1, 5), dl = randInt(1, 9);
+          const ans = l * 10 + dl;
+          return {
+            story: `${interest.character}が バケツに ${l}L ${dl}dL の水を入れました。ぜんぶで 何dL（デシリットル）かな？`,
+            formula: `${l}L ${dl}dL ＝ ？ dL`,
+            answer: `${ans}dL`,
+            choices: makeNumChoices(ans, "dL", [-10, -1, 1, 10, 2]),
+            hint: "1L ＝ 10dL だから、Lの数を10倍して dL をたそう！",
+            stat: "measure"
+          };
+        }
+      }
+    },
+    {
+      id: "m_g3_decimal_frac", subject: "math", grade: 3, domain: "fraction", icon: "🍰",
+      title: "小数（0.1）と分数のきほん", subtitle: "1より小さい数を「10こにわけた1つ分」で表すしくみ", stat: "logic",
+      coreConcept: "1を10等分した1つが「0.1（10分の1）」、n等分した1つが「n分の1」",
+      getPatterns(interest) {
+        return buildTenPatterns({
+          coreRule: "0.1が10こ集まると「1」！ 小数点をそろえて計算しよう！",
+          formulaText: "0.1 × 10 ＝ 1 / 1/4が3つで 3/4", sampleEq: "0.4 ＋ 0.5 ＝ 0.9 / 2/5 ＋ 1/5 ＝ 3/5",
+          visualMain: svgFractionAnim(2, 1, 5),
+          visualLine: svgNumberLine("0", "1", "0.1, 0.2, 0.3 ... 0.9, 1.0！"),
+          tableRows: [["0.1が7つ", "0.7", "1より0.3小さい"], ["0.6＋0.4", "1.0（＝1）", "10こでくり上がり"], ["2/7＋3/7", "5/7", "分母はそのまま"]],
+          rhythmChant: "小数点をたてにそろえる！分数は分母そのまま分子だけたす！",
+          whyReason: "「1」にたりないハンパな量も、10こや4こに公平に分ければ数字で表せるんだよ！",
+          everydayExample: "1リットルのジュースを10等分したコップ1ぱいが「0.1L」、ピザを4等分した1切れが「1/4」だよ。",
+          storyTemplate: it => `${it.character}が0.3Lと0.5Lのジュースをまぜたら、あわせて0.8Lになったよ！`,
+          gameMetaphor: it => `ミクロ単位の魔法！1を細かく切りわけて正確にパワーを計算しよう！`,
+          stepList: ["小数のたし算・ひき算は「小数点」の位置をそろえる。", "0.1がいくつ分あるかで考える。", "分数は下の数（分母）を変えずに上の数（分子）だけ計算しよう！"]
+        }, interest);
+      },
+      generateProblem(interest) {
+        if (Math.random() < 0.55) {
+          const a = randInt(2, 9), b = randInt(1, 9);
+          const isAdd = Math.random() < 0.6 || a <= b;
+          const big = Math.max(a, b), small = Math.min(a, b);
+          const val = isAdd ? (a + b) / 10 : (big - small) / 10;
+          const ansStr = Number.isInteger(val) ? `${val}` : val.toFixed(1);
+          const formula = isAdd ? `${(a / 10).toFixed(1)} ＋ ${(b / 10).toFixed(1)} ＝ ？` : `${(big / 10).toFixed(1)} － ${(small / 10).toFixed(1)} ＝ ？`;
+          const cands = [ansStr, (val + 0.1).toFixed(1), (Math.max(0.1, val - 0.1)).toFixed(1), (val + 1).toFixed(1)].map(s => s.endsWith(".0") ? s.slice(0, -2) : s);
+          return {
+            story: `${interest.character}が ジュースをはかっています。答えは いくつになるかな？`,
+            formula,
+            answer: ansStr,
+            choices: shuffle([...new Set(cands)].length >= 4 ? [...new Set(cands)].slice(0, 4) : [ansStr, "0.2", "1.1", "0.5"].filter((v, i, arr) => arr.indexOf(v) === i).slice(0, 4)),
+            hint: "0.1がいくつ分あるか 整数と同じように考えて、あとで小数点をつけよう！",
+            stat: "calc"
+          };
+        } else {
+          const den = pickOne([4, 5, 6, 7, 8, 9]);
+          const a = randInt(1, den - 2), b = randInt(1, den - a);
+          const ans = `${a + b}/${den}`;
+          return {
+            story: `${interest.character}が ケーキを ${den}等分したうちの ${a}切れと ${b}切れをもらいました。あわせて 全体のどれだけ？`,
+            formula: `${a}/${den} ＋ ${b}/${den} ＝ ？`,
+            answer: ans,
+            choices: shuffle([ans, `${a + b}/${den * 2}`, `${Math.max(1, a + b - 1)}/${den}`, `${a}/${den}`]),
+            hint: `分母の ${den} はそのまま！分子（上の数）の ${a} と ${b} をたそう。`,
+            stat: "calc"
+          };
+        }
+      }
+    },
+    {
+      id: "m_g4_angle_div", subject: "math", grade: 4, domain: "geometry", icon: "📐",
+      title: "角の大きさ（度）と2けたのわり算", subtitle: "直角＝90°・1周＝360° のルールと筆算", stat: "measure",
+      coreConcept: "1直角は90°、一直線は180°、1回転は360°！",
+      getPatterns(interest) {
+        return buildTenPatterns({
+          coreRule: "直角＝90°、一直線＝180°、1周＝360°！ 三角形の3つの角の和は180°！",
+          formulaText: "一直線(180°) － わかっている角 ＝ 残りの角", sampleEq: "180° － 65° ＝ 115° / 84 ÷ 12 ＝ 7",
+          visualMain: svgConceptDiagram("角度の基本", "直角 90°", "×2", "一直線 180°", "1周 360°", "#ff8c24"),
+          visualLine: svgNumberLine("0°", "180°(一直線)", "90°が直角！4つで360°！"),
+          tableRows: [["1直角", "90°", "三角定規の直角"], ["一直線", "180°", "直角2つ分"], ["1周（1回転）", "360°", "直角4つ分"]],
+          rhythmChant: "ちょっかく90、いっちょくせん180、ぐるっと1しゅう360度！",
+          whyReason: "円の1周を360等分した1つ分を「1度（1°）」と決めたから、半周が180°、4分の1が90°になるんだよ。",
+          everydayExample: "時計の3時の針の角度がちょうど直角（90°）、6時の針の角度が一直線（180°）だよ！",
+          storyTemplate: it => `${it.character}が角度レーダーで測定！一直線180°から70°をひくと110°になるよ。`,
+          gameMetaphor: it => `レーザー角度を調整せよ！90°・180°・360°の基準を使えば狙い撃ちだ！`,
+          stepList: ["一直線の上にある角なら、合計が180°になることを使う。", "180°からわかっている角度をひく。", "わり算は「10のまとまり」で答えの見当（仮の商）をつけよう！"]
+        }, interest);
+      },
+      generateProblem(interest) {
+        const mode = randInt(0, 2);
+        if (mode === 0) {
+          const a = randInt(25, 145);
+          const ans = 180 - a;
+          return {
+            story: `${interest.character}が まっすぐな直線（180°）の上に線を引きました。片方の角が ${a}° のとき、もう片方の角は何度？`,
+            formula: `180° － ${a}° ＝ ？`,
+            answer: `${ans}°`,
+            choices: makeNumChoices(ans, "°", [-20, -10, 10, 20, 5]),
+            hint: "一直線の角度は 180° だから、180 からひき算しよう！",
+            stat: "measure"
+          };
+        } else if (mode === 1) {
+          const a = randInt(30, 80), b = randInt(30, 80);
+          const ans = 180 - a - b;
+          return {
+            story: `三角形の2つの角が ${a}° と ${b}° です。のこりの1つの角は 何度かな？`,
+            formula: `180° － (${a}° ＋ ${b}°) ＝ ？`,
+            answer: `${ans}°`,
+            choices: makeNumChoices(ans, "°", [-15, -10, 10, 15, 20]),
+            hint: "どんな三角形も、3つの角をぜんぶたすと 180° になるよ！",
+            stat: "measure"
+          };
+        } else {
+          const divisor = randInt(12, 29), q = randInt(3, 9);
+          const dividend = divisor * q;
+          return {
+            story: `${interest.character}が ${dividend}枚のカードを ${divisor}人に同じ数ずつ分けます。1人分は何枚？`,
+            formula: `${dividend} ÷ ${divisor} ＝ ？`,
+            answer: `${q}枚`,
+            choices: makeNumChoices(q, "枚", [-2, -1, 1, 2, 3]),
+            hint: `${divisor} に何をかけたら ${dividend} になるか考えてみよう！`,
+            stat: "calc"
+          };
+        }
+      }
+    },
+    {
+      id: "m_g4_decimal_round", subject: "math", grade: 4, domain: "calculation", icon: "🎯",
+      title: "がい数（四捨五入）と小数のかけ算", subtitle: "およその数の見つけ方・小数×整数のしくみ", stat: "calc",
+      coreConcept: "四捨五入は「0〜4は切りすて、5〜9は切り上げ」！",
+      getPatterns(interest) {
+        return buildTenPatterns({
+          coreRule: "四捨五入は「求める位の1つ右」を見て、0〜4なら切り捨て、5〜9なら切り上げ！",
+          formulaText: "0,1,2,3,4 → 捨てる(0) / 5,6,7,8,9 → 上げる(+1)", sampleEq: "3640を上から2けたのがい数 → 3600",
+          visualMain: svgNumberLine("3600", "3700", "3640は3600に近い！3650以上は3700！"),
+          visualLine: svgConceptDiagram("がい数のルール", "求める位", "の1つ右", "5以上なら+1", "4以下は0にする", "#ff8c24"),
+          tableRows: [["2480を百の位まで", "10の位(8)を切り上げ", "2500"], ["1.2 × 4", "12×4=48 → 小数点", "4.8"], ["2.5 × 3", "25×3=75 → 小数点", "7.5"]],
+          rhythmChant: "よんいか切りすて！ごいじょう切りあげ！求める位のすぐ右を見よう！",
+          whyReason: "大きな数字をざっくりつかむとき、「だいたい何千」というがい数にするとニュースや買い物ですぐ計算できるんだよ。",
+          everydayExample: "1980円のおもちゃと2980円のゲームを「だいたい2000円＋3000円＝5000円！」と暗算できるよ！",
+          storyTemplate: it => `${it.character}が4280を百の位までのがい数に！10の位の8を切り上げて4300になったよ。`,
+          gameMetaphor: it => `ざっくり予測スキル「がい数」を習得！買い物も計算もスピードアップだ！`,
+          stepList: ["どの位までのがい数にするか確認する。", "その「1つ右の数字」を見る。", "0〜4ならそのまま0に、5〜9なら求める位に1たそう！"]
+        }, interest);
+      },
+      generateProblem(interest) {
+        if (Math.random() < 0.5) {
+          const base = randInt(1, 8) * 1000;
+          const hundreds = randInt(1, 8) * 100;
+          const tens = pickOne([1, 2, 3, 4, 5, 6, 7, 8, 9]) * 10;
+          const num = base + hundreds + tens;
+          const ans = tens >= 50 ? base + hundreds + 100 : base + hundreds;
+          return {
+            story: `${interest.character}が「${num}」を四捨五入して「百の位までのがい数」にします。いくつになるかな？`,
+            formula: `${num}（百の位までのがい数）＝ ？`,
+            answer: `${ans}`,
+            choices: makeNumChoices(ans, "", [-200, -100, 100, 200]),
+            hint: `百の位の1つ右（10の位の「${tens / 10}」）が 0〜4なら切り捨て、5〜9なら切り上げだよ！`,
+            stat: "calc"
+          };
+        } else {
+          const a = randInt(12, 45), b = randInt(2, 8);
+          const ansNum = (a * b) / 10;
+          const ans = Number.isInteger(ansNum) ? `${ansNum}` : ansNum.toFixed(1);
+          const cands = [ans, (ansNum + 0.2).toFixed(1), (Math.max(0.2, ansNum - 0.2)).toFixed(1), `${a * b}`].map(s => s.endsWith(".0") ? s.slice(0, -2) : s);
+          return {
+            story: `1本 ${(a / 10).toFixed(1)}m のリボンが ${b}本あります。ぜんぶつなぐと 何m？`,
+            formula: `${(a / 10).toFixed(1)} × ${b} ＝ ？`,
+            answer: `${ans}m`,
+            choices: shuffle([...new Set(cands)].slice(0, 4).map(s => `${s}m`)),
+            hint: `いったん ${a} × ${b} を計算してから、右から1けた目に小数点をつけよう！`,
+            stat: "calc"
+          };
+        }
+      }
+    },
+    {
+      id: "m_g5_avg_volume", subject: "math", grade: 5, domain: "measure", icon: "📦",
+      title: "平均と体積（たて×横×高さ）", subtitle: "ならした大きさ（平均）と立体の大きさ（cm³）", stat: "measure",
+      coreConcept: "平均 ＝ 合計 ÷ 個数 ／ 直方体の体積 ＝ たて × 横 × 高さ",
+      getPatterns(interest) {
+        return buildTenPatterns({
+          coreRule: "平均＝ぜんぶの合計 ÷ 個数 ／ 体積＝たて × 横 × 高さ",
+          formulaText: "体積(cm³) ＝ たて × 横 × 高さ", sampleEq: "(4+6+8)÷3 ＝ 6 / 3×4×5 ＝ 60cm³",
+          visualMain: svgConceptDiagram("体積と平均", "たて×横", "×", "高さ", "体積(cm³)", "#ff8c24"),
+          visualLine: svgNumberLine("合計を出す", "個数でわる", "凸凹を平らにならす＝平均！"),
+          tableRows: [["平均", "合計 ÷ 個数", "ならした値"], ["直方体の体積", "たて×横×高さ", "単位は cm³"], ["1Lの体積", "10×10×10", "1000 cm³"]],
+          rhythmChant: "へいきんは ごうけい わる こすう！たいせきは たて よこ たかさ！",
+          whyReason: "面積は「たて×横」の2方向だったけれど、立体はそこに「高さ」が加わるから3つをかけるんだよ！",
+          everydayExample: "テスト3回の平均点を出したり、ダンボール箱にどれくらい入るかを体積で比べたりできるよ。",
+          storyTemplate: it => `${it.character}の宝箱は たて4cm・横5cm・高さ3cm！体積は 4×5×3＝60cm³ だ！`,
+          gameMetaphor: it => `3D空間スキャン！たて・よこ・高さをかけ合わせて容積を完全計算！`,
+          stepList: ["平均は「まず全部たす」→「個数でわる」。", "体積は「たて × 横 × 高さ」の3つをかける。", "答えの単位（cm³ や 点）も確認しよう！"]
+        }, interest);
+      },
+      generateProblem(interest) {
+        if (Math.random() < 0.5) {
+          const base = randInt(5, 18);
+          const diff = randInt(1, 4);
+          const a = base - diff, b = base, c = base + diff;
+          return {
+            story: `${interest.character}が3回ゲームをして、得点は ${a}点、${b}点、${c}点でした。3回の平均は何点？`,
+            formula: `(${a} ＋ ${b} ＋ ${c}) ÷ 3 ＝ ？`,
+            answer: `${base}点`,
+            choices: makeNumChoices(base, "点", [-2, -1, 1, 2, 3]),
+            hint: "3つの点数をぜんぶたしてから、3でわろう！",
+            stat: "calc"
+          };
+        } else {
+          const l = randInt(2, 6), w = randInt(2, 6), h = randInt(2, 6);
+          const ans = l * w * h;
+          return {
+            story: `たて ${l}cm、横 ${w}cm、高さ ${h}cm の直方体の箱があります。体積は何cm³？`,
+            formula: `${l} × ${w} × ${h} ＝ ？`,
+            answer: `${ans}cm³`,
+            choices: makeNumChoices(ans, "cm³", [-12, -6, 6, 12, 10]),
+            hint: "たて × 横 × 高さ を順番にかけ算しよう！",
+            stat: "measure"
+          };
+        }
+      }
+    },
+    {
+      id: "m_g5_ratio_percent", subject: "math", grade: 5, domain: "ratio", icon: "💯",
+      title: "割合（百分率％・〇割）と円周", subtitle: "もとにする量×割合・円周＝直径×3.14", stat: "logic",
+      coreConcept: "くらべる量 ＝ もとにする量 × 割合 ／ 円周 ＝ 直径 × 3.14",
+      getPatterns(interest) {
+        return buildTenPatterns({
+          coreRule: "20% ＝ 0.2（2割）！ 30%引き ＝ 70%（0.7）で買える！ 円周 ＝ 直径 × 3.14",
+          formulaText: "割合 ＝ くらべる量 ÷ もとにする量", sampleEq: "1000円の20% ＝ 200円 / 直径10cmの円周 ＝ 31.4cm",
+          visualMain: svgConceptDiagram("割合の公式", "もとにする量", "×", "割合(小数)", "くらべる量", "#ff8c24"),
+          visualLine: svgNumberLine("0% (0)", "100% (1.0)", "50%＝0.5（半分）！"),
+          tableRows: [["10%", "0.1", "1割"], ["25%", "0.25", "4分の1"], ["50%", "0.5", "半分（5割）"]],
+          rhythmChant: "パーセントは100でわって小数に！「〜の何％」はかけ算だ！",
+          whyReason: "「もとにする量」を1（100%）と決めることで、値段の違う商品のお得さや打率を同じ基準で比べられるんだよ。",
+          everydayExample: "スーパーの「30%引き」シール！1000円なら300円引きで700円になるとすぐわかるよ！",
+          storyTemplate: it => `${it.character}が500円のアイテムを20%引きで発見！500×0.8＝400円でゲットしたよ！`,
+          gameMetaphor: it => `ショップ割引スキャナー発動！％や割を小数になおせば一発で値段がわかる！`,
+          stepList: ["「％」を100でわって小数になおす（例：30%→0.3）。", "「もとにする量 × 割合」を計算する。", "円周は「半径ではなく直径 × 3.14」なので注意！"]
+        }, interest);
+      },
+      generateProblem(interest) {
+        if (Math.random() < 0.65) {
+          const base = randInt(2, 10) * 100;
+          const pct = pickOne([10, 20, 30, 40, 50, 60, 80]);
+          const ans = (base * pct) / 100;
+          return {
+            story: `${base}円のアイテムの ${pct}%（${pct / 10}割）は いくらになるかな？`,
+            formula: `${base} × ${(pct / 100).toFixed(1)} ＝ ？`,
+            answer: `${ans}円`,
+            choices: makeNumChoices(ans, "円", [-100, -50, 50, 100, 200]),
+            hint: `${pct}% は小数にすると ${(pct / 100).toFixed(1)} だよ！もとの値段にかけよう。`,
+            stat: "calc"
+          };
+        } else {
+          const d = pickOne([2, 4, 5, 10, 20]);
+          const ans = Number((d * 3.14).toFixed(2));
+          return {
+            story: `直径が ${d}cm の丸いお皿があります。まわりの長さ（円周）は何cm？（円周率は3.14）`,
+            formula: `${d} × 3.14 ＝ ？`,
+            answer: `${ans}cm`,
+            choices: shuffle([`${ans}cm`, `${Number((d * 2 * 3.14).toFixed(2))}cm`, `${Number(((d / 2) * 3.14).toFixed(2))}cm`, `${Number((ans + 3.14).toFixed(2))}cm`]),
+            hint: "円周 ＝ 直径 × 3.14 だよ！",
+            stat: "measure"
+          };
+        }
+      }
+    },
+    {
+      id: "m_g6_frac_mul_div", subject: "math", grade: 6, domain: "fraction", icon: "✖️",
+      title: "分数のかけ算・わり算", subtitle: "分母どうし・分子どうし／わり算はひっくり返してかける！", stat: "calc",
+      coreConcept: "分数×分数はそのまま上下をかける／分数÷分数は「逆数」をかける",
+      getPatterns(interest) {
+        return buildTenPatterns({
+          coreRule: "かけ算は「分母×分母、分子×分子」！ わり算は「わる数をひっくり返してかけ算」！",
+          formulaText: "a/b ÷ c/d ＝ a/b × d/c", sampleEq: "2/3 × 4/5 ＝ 8/15 / 3/4 ÷ 2/5 ＝ 15/8",
+          visualMain: svgFractionAnim(2, 3, 5),
+          visualLine: svgConceptDiagram("分数のわり算", "わる分数 (c/d)", "ひっくり返す", "逆数 (d/c)", "かけ算に変身！", "#ff8c24"),
+          tableRows: [["2/3 × 4/5", "2×4 / 3×5", "8/15"], ["1/2 ÷ 1/4", "1/2 × 4/1", "2"], ["約分のコツ", "かける前に斜めで割る", "計算がラク！"]],
+          rhythmChant: "かけ算そのまま上下をかける！わり算ひっくり返してかける！",
+          whyReason: "「1/4でわる」ということは「1を4等分したものがいくつ入るか」を数えることだから、4倍する（逆数をかける）のと同じになるんだよ！",
+          everydayExample: "1/2リットルの水を 1/4リットルずつのコップに分けると、1/2 ÷ 1/4 ＝ 2はい分になるよ。",
+          storyTemplate: it => `${it.character}が2/3 × 4/5を計算！上どうし・下どうしをかけて8/15になったよ。`,
+          gameMetaphor: it => `分数反転マジック！わり算の後ろをクルッとひっくり返せばかけ算に変わるぞ！`,
+          stepList: ["わり算なら、後ろの分数の分母と分子をひっくり返す（逆数）。", "分子どうし・分母どうしをかける。", "同じ数でわれるなら「約分」しよう！"]
+        }, interest);
+      },
+      generateProblem(interest) {
+        const gcd = (x, y) => (y === 0 ? x : gcd(y, x % y));
+        const a = pickOne([1, 2, 3, 4]), b = pickOne([3, 5, 7]);
+        const c = pickOne([1, 2, 3]), d = pickOne([4, 5, 7]);
+        if (Math.random() < 0.5) {
+          const num = a * c, den = b * d, g = gcd(num, den);
+          const ans = den / g === 1 ? `${num / g}` : `${num / g}/${den / g}`;
+          const wrong1 = `${num + 1}/${den}`;
+          const wrong2 = `${num}/${den + 1}`;
+          const wrong3 = `${a * d}/${b * c}`;
+          return {
+            story: `${interest.character}が分数の計算に挑戦！ 答えをいちばん簡単な分数で表すと？`,
+            formula: `${a}/${b} × ${c}/${d} ＝ ？`,
+            answer: ans,
+            choices: shuffle([...new Set([ans, wrong1, wrong2, wrong3])].slice(0, 4)),
+            hint: "分母どうし・分子どうしをかけて、約分できれば約分しよう！",
+            stat: "calc"
+          };
+        } else {
+          const num = a * d, den = b * c, g = gcd(num, den);
+          const ans = den / g === 1 ? `${num / g}` : `${num / g}/${den / g}`;
+          const wrong1 = `${a * c}/${b * d}`;
+          const wrong2 = `${num + 1}/${den}`;
+          const wrong3 = `${num}/${den + 2}`;
+          return {
+            story: `${interest.character}が分数のわり算に挑戦！ ひっくり返して計算すると？`,
+            formula: `${a}/${b} ÷ ${c}/${d} ＝ ？`,
+            answer: ans,
+            choices: shuffle([...new Set([ans, wrong1, wrong2, wrong3])].slice(0, 4)),
+            hint: `÷ ${c}/${d} は × ${d}/${c} と同じだよ！`,
+            stat: "calc"
+          };
+        }
+      }
+    },
+    {
+      id: "m_g6_circle_ratio", subject: "math", grade: 6, domain: "geometry", icon: "⭕",
+      title: "円の面積と比例・反比例", subtitle: "半径×半径×3.14 と「ともなって変わる2つの量」", stat: "measure",
+      coreConcept: "円の面積 ＝ 半径 × 半径 × 3.14 ／ 比例は y ＝ 決まった数 × x",
+      getPatterns(interest) {
+        return buildTenPatterns({
+          coreRule: "円の面積 ＝ 半径 × 半径 × 3.14！（直径ではなく「半径」を2回かける！）",
+          formulaText: "円の面積 ＝ 半径 × 半径 × 3.14", sampleEq: "半径10cmの円の面積 ＝ 10×10×3.14 ＝ 314cm²",
+          visualMain: svgAreaGridAnim(10, 10),
+          visualLine: svgConceptDiagram("比例のしくみ", "xが2倍,3倍", "→", "yも2倍,3倍", "y ＝ a × x", "#ff8c24"),
+          tableRows: [["半径2cmの円", "2×2×3.14", "12.56 cm²"], ["半径5cmの円", "5×5×3.14", "78.5 cm²"], ["比例 (y=3x)", "x=4のとき", "y=12"]],
+          rhythmChant: "えん の めんせき はんけい かける はんけい かける さんてんいちよん！",
+          whyReason: "円を細かくピザのように切って交互に並べると、たてが「半径」、横が「円周の半分（半径×3.14）」の長方形になるからだよ！",
+          everydayExample: "Mサイズのピザ（直径20cm→半径10cm）とLサイズ（直径30cm→半径15cm）は、面積が2倍以上ちがうんだよ！",
+          storyTemplate: it => `${it.character}が半径10cmの魔法陣を計算！10×10×3.14＝314cm² だ！`,
+          gameMetaphor: it => `魔法陣の面積計算！半径の2乗に3.14をかけてエリアの広さを割り出せ！`,
+          stepList: ["直径が書かれていたら、まず半分にして「半径」を出す。", "半径 × 半径 を先に計算する。", "最後に × 3.14 をかけよう！"]
+        }, interest);
+      },
+      generateProblem(interest) {
+        if (Math.random() < 0.55) {
+          const r = pickOne([2, 3, 4, 5, 10]);
+          const ans = Number((r * r * 3.14).toFixed(2));
+          return {
+            story: `半径が ${r}cm の丸いマットがあります。面積は何cm²？（円周率は3.14）`,
+            formula: `${r} × ${r} × 3.14 ＝ ？`,
+            answer: `${ans}cm²`,
+            choices: shuffle([`${ans}cm²`, `${Number((r * 2 * 3.14).toFixed(2))}cm²`, `${Number((r * 3.14).toFixed(2))}cm²`, `${Number((ans + 3.14).toFixed(2))}cm²`]),
+            hint: "半径 × 半径 × 3.14 だよ！直径とまちがえないでね。",
+            stat: "measure"
+          };
+        } else {
+          const k = randInt(3, 9), x = randInt(4, 12), ans = k * x;
+          return {
+            story: `1分間に ${k}L ずつ水が出るじゃ口があります（比例）。${x}分間出しつづけると、何L たまるかな？`,
+            formula: `y ＝ ${k} × ${x} ＝ ？`,
+            answer: `${ans}L`,
+            choices: makeNumChoices(ans, "L", [-k, -2, 2, k]),
+            hint: `1分あたり ${k}L だから、${k} × ${x} で求められるよ！`,
+            stat: "logic"
+          };
+        }
+      }
+    },
+
     // ==================== 2. 国語（JAPANESE） ====================
     {
       id: "jp_g1_subject", subject: "japanese", grade: 1, domain: "grammar", icon: "📝",
@@ -1769,6 +2238,100 @@ window.MANABI_CURRICULUM = (() => {
     }
   ];
 
+  // 追加問題バンク（data/question-banks.js の EXTRA_QUIZ_POOLS）から分野別トピックを一括生成
+  const extraPools = (BANKS && BANKS.EXTRA_QUIZ_POOLS) || {};
+
+  function makePoolTopic(cfg) {
+    const pool = extraPools[cfg.id] || [];
+    const sample = pool[0] || { formula: cfg.title, answer: cfg.coreConcept };
+    return {
+      id: cfg.id,
+      subject: cfg.subject,
+      grade: cfg.grade,
+      domain: cfg.domain,
+      icon: cfg.icon,
+      title: cfg.title,
+      subtitle: cfg.subtitle,
+      stat: cfg.stat || "logic",
+      coreConcept: cfg.coreConcept,
+      getPatterns(interest) {
+        return buildTenPatterns({
+          coreRule: cfg.coreConcept,
+          formulaText: cfg.formulaText || cfg.title,
+          sampleEq: `${sample.formula} → ${sample.answer}`,
+          speakEn: cfg.speakEn || null,
+          visualMain: svgConceptDiagram(cfg.title, cfg.left || "ポイント", "→", cfg.right || "しくみ", "わかった！", cfg.color || "#3a86ff"),
+          visualLine: svgNumberLine("まずは基本", "バッチリ応用！", cfg.coreConcept),
+          tableRows: pool.slice(0, 3).map(q => [q.formula, "ポイント", q.answer]),
+          rhythmChant: cfg.rhythmChant || `${cfg.title}！ポイントをつかんでクリアしよう！`,
+          whyReason: cfg.whyReason || `${cfg.coreConcept}を押さえると、初見の問題もスッキリ解けるようになるよ！`,
+          everydayExample: cfg.everydayExample || `身のまわりの生活や会話の中で「${cfg.title}」を見つけてみよう！`,
+          storyTemplate: it => `${it.character}が${it.place}で「${cfg.title}」のミッションに挑戦！`,
+          gameMetaphor: it => `${cfg.title}マスター！全問クリアをめざして経験値をゲットしよう！`,
+          stepList: cfg.stepList || [
+            "問題文の中のキーワードをよく読む。",
+            "「なぜそうなるか」を頭の中でイメージする。",
+            "4つの選択肢からいちばんぴったりな答えを選ぼう！"
+          ]
+        }, interest);
+      },
+      generateProblem: makeQuizGenerator(pool, cfg.stat || "logic")
+    };
+  }
+
+  [
+    // --- 国語 追加トピック（全学年3項目以上） ---
+    { id: "jp_g1_hiragana_rules", subject: "japanese", grade: 1, domain: "grammar", icon: "✏️", title: "くっつき言葉（は・を・へ）とのばす音", subtitle: "「がっこうへ いく」「おとうさん」の正しい書き方", stat: "logic", coreConcept: "くっつき言葉の「わ・お・え」は「は・を・へ」と書く！", color: "#ff5c8a" },
+    { id: "jp_g2_opposite_words", subject: "japanese", grade: 2, domain: "vocab", icon: "🔄", title: "はんたいことば・なかま言葉", subtitle: "「大きい⇄小さい」や言葉のグループ分け", stat: "spark", coreConcept: "反対の意味や同じグループで言葉をまとめると語いがふえる！", color: "#ff5c8a" },
+    { id: "jp_g2_story_order", subject: "japanese", grade: 2, domain: "writing", icon: "📓", title: "日記のじゅんじょ・かぎかっこ「 」", subtitle: "はじめ・なか・おわりと会話文のルール", stat: "logic", coreConcept: "「いつ・どこで・だれが」を最初に書くとわかりやすい文になる！", color: "#ff5c8a" },
+    { id: "jp_g3_romaji_dict", subject: "japanese", grade: 3, domain: "vocab", icon: "🔤", title: "ローマ字と国語辞典の引き方", subtitle: "50音順の並び方とローマ字のしくみ", stat: "spark", coreConcept: "ローマ字は子音＋母音（a・i・u・e・o）の組み合わせ！", color: "#ff5c8a" },
+    { id: "jp_g3_kotowaza", subject: "japanese", grade: 3, domain: "idiom", icon: "🏮", title: "ことわざ・昔の人の知恵", subtitle: "「サルも木から落ちる」「石の上にも三年」など", stat: "spark", coreConcept: "短い言葉に人生の大切な教訓がギュッとつまっている！", color: "#ff5c8a" },
+    { id: "jp_g4_kanji_bushu", subject: "japanese", grade: 4, domain: "kanji", icon: "🧩", title: "漢字の部首・同音異義語・慣用句", subtitle: "「きへん」「さんずい」などのパーツの意味", stat: "logic", coreConcept: "部首を見れば漢字の意味のグループがすぐわかる！", color: "#ff5c8a" },
+    { id: "jp_g5_keigo_base", subject: "japanese", grade: 5, domain: "keigo", icon: "🙇", title: "敬語の基本と古典・俳句（5・7・5）", subtitle: "丁寧語・尊敬語・謙譲語とリズムの決まり", stat: "logic", coreConcept: "相手への思いやりを言葉の形で表すのが敬語だよ！", color: "#ff5c8a" },
+    { id: "jp_g5_summary_opinion", subject: "japanese", grade: 5, domain: "reading", icon: "📰", title: "文章の要約・事実と意見の区別", subtitle: "ニュースや説明文を正しく読みとくコツ", stat: "logic", coreConcept: "「事実（だれが見ても同じ）」と「意見（自分の考え）」を分けて読む！", color: "#ff5c8a" },
+    { id: "jp_g6_idioms_kanbun", subject: "japanese", grade: 6, domain: "idiom", icon: "📜", title: "四字熟語・故事成語と古典の知恵", subtitle: "「一致団結」「温故知新」など意味を深める表現", stat: "spark", coreConcept: "4つの漢字や昔のお話にこめられた意味を生活にいかそう！", color: "#ff5c8a" },
+
+    // --- 理科（生活・自然）追加トピック（全学年3項目以上） ---
+    { id: "s_g1_season_nature", subject: "science", grade: 1, domain: "nature", icon: "🌼", title: "せいかつ：きせつの花と虫", subtitle: "春夏秋冬で見つかる草花や虫のひみつ", stat: "logic", coreConcept: "季節が変わると、さく花や出てくる虫も変わる！", color: "#16b889" },
+    { id: "s_g1_animals_body", subject: "science", grade: 1, domain: "biology", icon: "🐇", title: "せいかつ：どうぶつと体のしくみ", subtitle: "生き物の耳・口・足の数など観察しよう", stat: "logic", coreConcept: "生き物の体には、くらし方に合わせた工夫がいっぱい！", color: "#16b889" },
+    { id: "s_g1_water_sand", subject: "science", grade: 1, domain: "matter", icon: "🫧", title: "せいかつ：水・すな・かぜのふしぎ", subtitle: "しゃぼん玉・水でっぽう・かぜぐるまで実験！", stat: "logic", coreConcept: "水や空気の動きをつかうと楽しいおもちゃが動くよ！", color: "#16b889" },
+    { id: "s_g2_vegetables", subject: "science", grade: 2, domain: "biology", icon: "🍅", title: "せいかつ：夏やさいのそだて方", subtitle: "トマトやさつまいもの成長とたねのふしぎ", stat: "logic", coreConcept: "植物は「水・空気・あたたかさ」で芽を出して育つ！", color: "#16b889" },
+    { id: "s_g2_living_things", subject: "science", grade: 2, domain: "biology", icon: "🦞", title: "せいかつ：水辺や身近な生き物", subtitle: "ザリガニ・ヤゴ・だんごむしのくらし", stat: "logic", coreConcept: "生き物によって すみかや身の守り方がちがう！", color: "#16b889" },
+    { id: "s_g2_toys_science", subject: "science", grade: 2, domain: "physics", icon: "🚗", title: "せいかつ：うごくおもちゃと光のふしぎ", subtitle: "ゴムの力・糸電話・かがみの反射", stat: "logic", coreConcept: "ゴムの力や音のふるえなど、身近なところに理科のルールがある！", color: "#16b889" },
+    { id: "s_g3_light_weight", subject: "science", grade: 3, domain: "physics", icon: "☀️", title: "光とかげ・ものの重さくらべ", subtitle: "虫めがねで光をあつめる・形と重さの関係", stat: "measure", coreConcept: "粘土は形を変えても重さは変わらない！光はまっすぐ進む！", color: "#16b889" },
+    { id: "s_g4_electricity", subject: "science", grade: 4, domain: "physics", icon: "🔋", title: "電気のはたらき（直列・並列と光電池）", subtitle: "乾電池2本のつなぎ方でパワーはどう変わる？", stat: "logic", coreConcept: "直列は電流が強くなり、並列は明るさ同じで長持ちする！", color: "#16b889" },
+    { id: "s_g4_stars_weather", subject: "science", grade: 4, domain: "earth", icon: "✨", title: "星の動きと水のすがた（蒸発・ふっとう）", subtitle: "夜空の星の移動と水が水蒸気になるしくみ", stat: "measure", coreConcept: "星は東から西へ動く！水は温めると水蒸気になる！", color: "#16b889" },
+    { id: "s_g5_river_weather", subject: "science", grade: 5, domain: "earth", icon: "🌊", title: "流れる水のはたらきと日本の天気", subtitle: "しん食・運ぱん・たい積と台風・天気の移動", stat: "measure", coreConcept: "川は「けずる・運ぶ・つもらせる」！天気は西から東へ変わる！", color: "#16b889" },
+    { id: "s_g5_electromagnet", subject: "science", grade: 5, domain: "physics", icon: "🧲", title: "電磁石の性質とメダカのたんじょう", subtitle: "コイルのまき数・電流と磁石の強さ", stat: "logic", coreConcept: "電流が流れている間だけ磁石になるのが「電磁石」！", color: "#16b889" },
+    { id: "s_g6_human_plants", subject: "science", grade: 6, domain: "biology", icon: "🫀", title: "人の体のつくりと植物の光合成", subtitle: "呼吸・血液・消化と葉のでんぷん", stat: "logic", coreConcept: "肺で酸素をとりこみ、心臓のポンプで全身に送る！", color: "#16b889" },
+    { id: "s_g6_earth_moon", subject: "science", grade: 6, domain: "earth", icon: "🌙", title: "大地のつくり（地層）と月の満ち欠け", subtitle: "れき・すな・どろの重なりと月が光る理由", stat: "measure", coreConcept: "月は太陽の光を反射して光り、位置によって形が変わって見える！", color: "#16b889" },
+
+    // --- 社会（生活・地域）追加トピック（全学年3項目以上） ---
+    { id: "soc_g1_school_town", subject: "social", grade: 1, domain: "life", icon: "🚸", title: "せいかつ：通学路と学校のやくそく", subtitle: "横断歩道のわたり方・信号・学校の部屋", stat: "logic", coreConcept: "「とまって 右・左・右」で自分の安全を守ろう！", color: "#3a86ff" },
+    { id: "soc_g1_family_help", subject: "social", grade: 1, domain: "life", icon: "🏠", title: "せいかつ：おうちのお手伝いと安全", subtitle: "あいさつ・リサイクル・知っておきたいルール", stat: "logic", coreConcept: "家族と協力し、ルールを知ると毎日がもっと楽しく安全になる！", color: "#3a86ff" },
+    { id: "soc_g1_seasons_events", subject: "social", grade: 1, domain: "culture", icon: "🎏", title: "せいかつ：日本のきせつの行事", subtitle: "お正月・節分・こどもの日・七夕", stat: "logic", coreConcept: "季節ごとの行事は みんなの健康や幸せを願う大切な文化だよ！", color: "#3a86ff" },
+    { id: "soc_g2_town_shops", subject: "social", grade: 2, domain: "town", icon: "🏪", title: "せいかつ：まちのお店と公共施設", subtitle: "郵便局・図書館・スーパーマーケットの工夫", stat: "logic", coreConcept: "まちのお店や施設は みんなの暮らしを便利にする工夫がいっぱい！", color: "#3a86ff" },
+    { id: "soc_g2_transport_work", subject: "social", grade: 2, domain: "work", icon: "🚃", title: "せいかつ：のりものとはたらく人々", subtitle: "電車・トラック・バスと安全なまちづくり", stat: "logic", coreConcept: "いろいろな仕事がつながり合って 私たちの生活を支えている！", color: "#3a86ff" },
+    { id: "soc_g2_rules_safety", subject: "social", grade: 2, domain: "safety", icon: "🚒", title: "せいかつ：まちの安全と110番・119番", subtitle: "消防署・警察署・地震のときの避難", stat: "logic", coreConcept: "ピンチのときは110番・119番や「子ども110番の家」を思い出そう！", color: "#3a86ff" },
+    { id: "soc_g3_safety", subject: "social", grade: 3, domain: "safety", icon: "🚨", title: "くらしを守る消防と警察の仕事", subtitle: "消火栓・火災報知器・119番と110番", stat: "logic", coreConcept: "火事や事故から街を守るため、24時間体制で動く仕組みがある！", color: "#3a86ff" },
+    { id: "soc_g3_history_life", subject: "social", grade: 3, domain: "history", icon: "🕰️", title: "昔のくらしと道具のうつりかわり", subtitle: "氷冷蔵庫・洗濯板・かまどと現代の生活", stat: "logic", coreConcept: "道具の進化によって 家事の時間が短くなり生活が便利になった！", color: "#3a86ff" },
+    { id: "soc_g4_water_waste", subject: "social", grade: 4, domain: "life", icon: "🚰", title: "水道の水・ごみのしょりと3R", subtitle: "浄水場・下水処理場・ダムとリサイクル", stat: "logic", coreConcept: "きれいな水が届く仕組みと ごみを資源に戻す「3R」が大切！", color: "#3a86ff" },
+    { id: "soc_g4_disaster", subject: "social", grade: 4, domain: "safety", icon: "🗺️", title: "自然災害から命を守る（ハザードマップ）", subtitle: "非常持ち出し袋・津波避難・自助と共助", stat: "measure", coreConcept: "ハザードマップで危険な場所と避難経路を事前に確認しておこう！", color: "#3a86ff" },
+    { id: "soc_g5_land_climate", subject: "social", grade: 5, domain: "geo", icon: "⛰️", title: "日本の国土・地形（山地と平野）と気候", subtitle: "関東平野・日本海側の雪・沖縄の気候", stat: "measure", coreConcept: "日本は国土の約7割が山地で、季節風や海流で地域の気候が変わる！", color: "#3a86ff" },
+    { id: "soc_g5_info_env", subject: "social", grade: 5, domain: "info", icon: "💻", title: "情報社会のマナーと森林・環境保全", subtitle: "ネットのルール・POSシステム・緑のダム", stat: "logic", coreConcept: "情報は正しく安全に使い、豊かな森林と環境を未来へ残そう！", color: "#3a86ff" },
+    { id: "soc_g6_world_sdgs", subject: "social", grade: 6, domain: "global", icon: "🌐", title: "世界とつながる日本・国連とSDGs", subtitle: "国際連合・ユニセフ・2030年までの17の目標", stat: "logic", coreConcept: "地球規模の課題を世界中の国と協力して解決していこう！", color: "#3a86ff" },
+
+    // --- 英語 追加トピック（全学年3項目以上） ---
+    { id: "en_g1_greetings", subject: "english", grade: 1, domain: "greet", icon: "👋", title: "やさしい あいさつ（Good morning! / Thank you!）", subtitle: "朝・夜・ありがとう・さようならの英語", stat: "spark", coreConcept: "笑顔で「Good morning!」「Thank you!」と言ってみよう！", color: "#845ec2", speakEn: "Good morning! Thank you!" },
+    { id: "en_g1_colors_numbers", subject: "english", grade: 1, domain: "vocab", icon: "🌈", title: "いろ（Colors）とかず（1〜10）の会話", subtitle: "I like blue. / How many? の表現", stat: "spark", coreConcept: "好きな色やものの数を英語で伝えられるようになろう！", color: "#845ec2", speakEn: "I like blue. One, two, three!" },
+    { id: "en_g2_feelings_animals", subject: "english", grade: 2, domain: "talk", icon: "🐶", title: "きもち（How are you?）とどうぶつ", subtitle: "I'm fine! / I'm hungry. / It's a cat.", stat: "spark", coreConcept: "「元気？」「おなかすいた！」や動物の名前を英語で言ってみよう！", color: "#845ec2", speakEn: "How are you? I'm fine, thank you!" },
+    { id: "en_g2_weather_actions", subject: "english", grade: 2, domain: "action", icon: "☀️", title: "てんき（Sunny / Rainy）とうごきの表現", subtitle: "It's sunny. / Let's jump! / Stand up!", stat: "spark", coreConcept: "天気の言い方と「いっしょに〜しよう（Let's ...）」を使ってみよう！", color: "#845ec2", speakEn: "It's sunny. Let's jump!" },
+    { id: "en_g3_do_you_like", subject: "english", grade: 3, domain: "talk", icon: "⚽", title: "Do you like ...? と曜日（Monday〜Sunday）", subtitle: "Yes, I do. / I don't like ... の答え方", stat: "spark", coreConcept: "Do you like...? には Yes, I do. / No, I don't. で答えよう！", color: "#845ec2", speakEn: "Do you like soccer? Yes, I do." },
+    { id: "en_g4_can_time", subject: "english", grade: 4, domain: "talk", icon: "⏰", title: "時間（What time is it?）と場所・Can you...?", subtitle: "It's eight o'clock. / Where is the library?", stat: "spark", coreConcept: "時間・できること・場所を英語で質問して答えよう！", color: "#845ec2", speakEn: "What time is it? It's eight o'clock." },
+    { id: "en_g5_want_can", subject: "english", grade: 5, domain: "talk", icon: "🧭", title: "将来の夢・道案内・毎日の習慣", subtitle: "I want to be... / Go straight and turn right.", stat: "spark", coreConcept: "なりたい職業や道案内、いつもの習慣を英語で説明しよう！", color: "#845ec2", speakEn: "Go straight and turn right." },
+    { id: "en_g6_past_future", subject: "english", grade: 6, domain: "grammar", icon: "🎓", title: "過去形（went / ate / was）と中学校の目標", subtitle: "思い出の出来事とこれからの目標を英語で話そう", stat: "spark", coreConcept: "過去のことは動詞の過去形（went, ate, was など）で表すよ！", color: "#845ec2", speakEn: "I went to Kyoto. It was fun!" }
+  ].forEach(cfg => TOPICS.push(makePoolTopic(cfg)));
+
   // 小1〜小6の学年別「漢字」＆「英単語」トピックを自動追加！
   [1, 2, 3, 4, 5, 6].forEach(g => {
     TOPICS.push(makeKanjiTopic(g));
@@ -1776,7 +2339,6 @@ window.MANABI_CURRICULUM = (() => {
   });
 
   // 理社国の追加問題プールを各トピックへ統合 ＋ プレースホルダ置換ラッパ
-  const extraPools = (BANKS && BANKS.EXTRA_QUIZ_POOLS) || {};
   TOPICS.forEach(t => {
     const origGen = t.generateProblem;
     const extras = extraPools[t.id];

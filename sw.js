@@ -2,7 +2,7 @@
    まなびクエスト - オフライン対応 Service Worker (PWA)
    ========================================================= */
 
-const CACHE_NAME = "manabi-quest-pwa-v5";
+const CACHE_NAME = "manabi-quest-pwa-v6";
 const PRECACHE_ASSETS = [
   "./",
   "./index.html",
@@ -49,18 +49,35 @@ self.addEventListener("activate", event => {
 
 self.addEventListener("fetch", event => {
   if (event.request.method !== "GET") return;
-  event.respondWith(
-    caches.match(event.request).then(cached => {
-      if (cached) return cached;
-      return fetch(event.request)
-        .then(res => {
+  const url = new URL(event.request.url);
+  const isImage = /\.(jpg|jpeg|png|svg|webp|gif)$/i.test(url.pathname);
+
+  if (isImage) {
+    event.respondWith(
+      caches.match(event.request).then(cached => {
+        if (cached) return cached;
+        return fetch(event.request).then(res => {
           if (res && res.status === 200 && res.type === "basic") {
             const copy = res.clone();
             caches.open(CACHE_NAME).then(c => c.put(event.request, copy));
           }
           return res;
-        })
-        .catch(() => caches.match("./index.html"));
-    })
+        });
+      })
+    );
+    return;
+  }
+
+  // HTML/JS/CSSは常にネットワーク優先（オンライン時は即最新版を取得、オフライン時のみキャッシュ利用）
+  event.respondWith(
+    fetch(event.request)
+      .then(res => {
+        if (res && res.status === 200 && res.type === "basic") {
+          const copy = res.clone();
+          caches.open(CACHE_NAME).then(c => c.put(event.request, copy));
+        }
+        return res;
+      })
+      .catch(() => caches.match(event.request).then(c => c || caches.match("./index.html")))
   );
 });

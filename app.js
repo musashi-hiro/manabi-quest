@@ -1206,7 +1206,7 @@
   function rememberQuestionKey(key) {
     if (!key) return;
     viewState.recentQuestionKeys.push(key);
-    if (viewState.recentQuestionKeys.length > 28) {
+    if (viewState.recentQuestionKeys.length > 120) {
       viewState.recentQuestionKeys.shift();
     }
   }
